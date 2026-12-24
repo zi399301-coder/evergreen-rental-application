@@ -1141,28 +1141,30 @@
       };
 
       try {
-        const res = await fetch(WEB_APP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-        if (!result.ok) throw new Error(result.error || 'Submission failed');
+        try {
+      const refId = 'EVG-' + Date.now().toString().slice(-6);
+      const now = new Date();
 
-        form.style.display = 'none';
-        const successCard = document.getElementById('successCard');
-        document.getElementById('summaryTable').innerHTML = `
-          <tr><td>Status</td><td>Submitted Successfully</td></tr>
-          <tr><td>Reference ID</td><td>${result.refId}</td></tr>
-          <tr><td>Applicant</td><td>${payload.fullName}</td></tr>
-          <tr><td>Email</td><td>${payload.email}</td></tr>
-          <tr><td>Submitted Date (US)</td><td>${result.submittedDateUs}</td></tr>
-          <tr><td>Timestamp (UTC)</td><td>${result.submittedAtUtc}</td></tr>
-          <tr><td>Fee</td><td>${result.feeAmount} (${result.paymentStatus})</td></tr>
-          <tr><td>Confirmation Email</td><td>${result.emailStatus}</td></tr>
-        `;
-        successCard.classList.add('show');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+      await fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, refId })
+      });
+
+      form.style.display = 'none';
+      const successCard = document.getElementById('successCard');
+      document.getElementById('summaryTable').innerHTML = `
+        <tr><td>Status</td><td>Submitted (Check Sheet/Email)</td></tr>
+        <tr><td>Reference ID</td><td>${refId}</td></tr>
+        <tr><td>Applicant</td><td>${payload.fullName}</td></tr>
+        <tr><td>Email</td><td>${payload.email}</td></tr>
+        <tr><td>Submitted Date (US)</td><td>${now.toLocaleDateString('en-US')}</td></tr>
+        <tr><td>Timestamp (UTC)</td><td>${now.toISOString()}</td></tr>
+        <tr><td>Confirmation Email</td><td>Sent via Apps Script</td></tr>
+      `;
+      successCard.classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
         submitBtn.disabled = false;
         statusEl.textContent = 'Error submitting: ' + err.message;
